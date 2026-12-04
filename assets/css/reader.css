@@ -67,6 +67,59 @@ html, body {
   text-overflow: ellipsis;
 }
 
+.page-progress {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-progress:empty {
+  display: none;
+}
+
+/* 音量控制滑桿 */
+.audio-group {
+  padding-right: 8px;
+}
+
+.volume-slider {
+  width: 68px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* 沉浸模式：收合頂部工具列，最大化漫畫可視面積 */
+body.is-immersive {
+  --header-h: 0px;
+}
+
+body.is-immersive .reader-header {
+  display: none;
+}
+
+.exit-immersive-btn {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 10001;
+  display: none;
+  background: rgba(11, 15, 20, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+body.is-immersive .exit-immersive-btn {
+  display: inline-flex;
+}
+
 .header-controls {
   display: flex;
   align-items: center;
@@ -485,8 +538,14 @@ body.fx-hidden #hotspotLayer {
     font-size: 12px;
   }
 
-  .btn .label-desktop {
+  .btn .label-desktop,
+  .volume-slider,
+  .page-progress {
     display: none;
+  }
+
+  .audio-group {
+    padding-right: 2px;
   }
 
   .wrap {
