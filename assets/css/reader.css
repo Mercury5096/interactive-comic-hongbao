@@ -1,150 +1,507 @@
-/* 底部導覽條（之後我們再加 HTML） */
-.reader-bottom-bar{
-  position: fixed; left:0; right:0; bottom:0;
-  display:flex; align-items:center; gap:12px; justify-content:center;
-  padding: 8px 12px;
-  background: none;                 /* ← 移除漸層底 */
-  backdrop-filter: none;            /* ← 移除毛玻璃 */
-  -webkit-backdrop-filter: none;
-  z-index: 9999;
+/* =========================================
+   互動式網頁漫畫 Reader 樣式 (v2-commercial 階段一)
+   - 支援「全頁模式 (fit-screen)」與「寬度閱讀模式 (fit-width)」
+   - 支援桌機 Hover 探索 & 手機觸控微光/點擊掃描提示
+   - 保留完整 v1 動畫特效庫 (向下相容全部 27 份 JSON)
+   ========================================= */
 
-  /* 只有按鈕可點，其他透明區域不攔截點擊（底下漫畫仍可互動） */
-  pointer-events: none;
-}
-.reader-bottom-bar .nav-btn{
-  pointer-events: auto;             /* 讓按鈕仍可點 */
-  font-size: 16px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,.18);
-  background: rgba(17,25,34,.80);   /* 單純按鈕底，無整條遮罩 */
-  color: #fff;
-  box-shadow: 0 6px 16px rgba(0,0,0,.35);
-}
-.reader-bottom-bar .nav-btn:active{ transform: translateY(1px); }
-@media (hover:hover){
-  .reader-bottom-bar .nav-btn:hover{ background: rgba(17,25,34,.9); }
-}
-/* 讓內容不被底部 bar 蓋到 */
-body{ padding-bottom:56px; }
-
-/* ===== 下面是原本 reader 的樣式（純 CSS，無 <style> 標籤） ===== */
 :root {
-  --max: 1100px;
-  --hint: rgba(255, 255, 255, .08);
-  --accent: rgba(255, 255, 255, .35);
+  --bg: #0b0f14;
+  --surface: rgba(17, 25, 34, 0.85);
+  --surface-hover: rgba(30, 44, 60, 0.95);
+  --border: rgba(255, 255, 255, 0.16);
+  --text: #e8f0ff;
+  --text-muted: rgba(232, 240, 255, 0.68);
+  --accent: #e85d5d;
+  --header-h: 54px;
+  --zoom: 1;
+  --page-ratio: 0.7075; /* 預設 1241 / 1754，由 JS 依 JSON 動態更新 */
+  --max-width-mode: 960px;
 }
+
+* {
+  box-sizing: border-box;
+}
+
 html, body {
   margin: 0;
-  background: #0b0f14;
-  color: #e8f0ff;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, 'Noto Sans TC', sans-serif;
+  padding: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-header {
-  max-width: var(--max);
-  margin: 12px auto 6px;
-  padding: 0 16px;
+
+/* === 頂部工具列 === */
+.reader-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  min-height: var(--header-h);
+  padding: 8px 16px;
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
   align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: rgba(11, 15, 20, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-header .title { font-size: 16px; opacity: .9; }
-.nav { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn {
-  background: rgba(17, 25, 34, .7);
-  border: 1px solid rgba(255, 255, 255, .18);
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.reader-header .title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
+  padding: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
   padding: 6px 10px;
-  font-size: 14px;
-  color: #e8f0ff;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--text);
   text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
 }
-.btn:hover { background: rgba(255, 255, 255, .08); }
-.wrap { display: grid; place-items: center; padding: 10px 16px 40px; }
-.page { position: relative; width: min(100%, var(--max)); }
+
+.control-group .btn {
+  border-color: transparent;
+  background: transparent;
+  padding: 5px 8px;
+}
+
+.btn:hover {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn.is-active {
+  background: rgba(232, 93, 93, 0.22);
+  border-color: rgba(232, 93, 93, 0.65);
+  color: #fff;
+}
+
+.btn.is-disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.zoom-label {
+  font-size: 12px;
+  min-width: 42px;
+  text-align: center;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === 漫畫主舞台容器 === */
+.wrap {
+  width: 100%;
+  min-height: calc(100dvh - var(--header-h));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px 24px;
+  overflow: auto;
+}
+
+/* 當縮放倍率 > 1 時，靠左上對齊避免左/上方被裁切無法捲動 */
+body.is-zoomed .wrap {
+  align-items: flex-start;
+  justify-content: safe center;
+}
+
+.page {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  background: #121821;
+  overflow: hidden;
+  transition: width 0.18s ease, height 0.18s ease;
+}
+
+/* 模式 1：全頁適應視窗（桌機預設：一眼看清整頁分鏡） */
+body.view-fit-screen .page {
+  --base-h: calc(100dvh - var(--header-h) - 28px);
+  --base-w: min(calc(100vw - 32px), calc(var(--base-h) * var(--page-ratio)));
+  width: calc(var(--base-w) * var(--zoom));
+  aspect-ratio: var(--page-ratio);
+}
+
+/* 模式 2：寬度閱讀模式（手機預設 & 桌機看清楚文字用） */
+body.view-fit-width .wrap {
+  align-items: flex-start;
+}
+
+body.view-fit-width .page {
+  --base-w: min(calc(100vw - 24px), var(--max-width-mode));
+  width: calc(var(--base-w) * var(--zoom));
+  aspect-ratio: var(--page-ratio);
+}
+
 .page img {
-  width: 100%; height: auto; display: block; border-radius: 12px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, .45);
-  user-select: none; -webkit-user-drag: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
 }
+
 .overlay {
-  position: absolute; inset: 0; border-radius: 12px;
-  pointer-events: all; -webkit-tap-highlight-color: transparent;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.overlay svg { width: 100%; height: 100%; display: block; }
-.muted { opacity: .7; }
-/* === 熱點樣式 (修改版：探索式互動) === */
 
-/* 1. 預設狀態：完全透明 (看不到框) */
+.overlay svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* === 圖片淡入（修復黑屏：只靠 .ready 控制，不再被動畫覆蓋） === */
+#pageImg {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+#pageImg.ready {
+  opacity: 1;
+}
+
+/* === 熱點樣式：區分「桌機 Hover 探索」與「手機觸控提示」 === */
+.hs.interactive {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hs.locked {
+  display: none;
+  pointer-events: none;
+}
+
 .hs rect {
-  fill: transparent;      /* 填充透明 */
-  stroke: transparent;    /* 邊框透明 */
-  stroke-width: 3;        /* 邊框稍微加粗，讓白框更明顯 */
-  rx: 8;                  /* 圓角 */
-  transition: all 0.3s ease; /* 設定淡入淡出的過渡動畫 */
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+  rx: 10;
+  transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease;
 }
 
-/* 2. 滑鼠懸停 (Hover) 狀態：淡入白色框 */
-/* 當滑鼠移到 .interactive (可互動) 群組上時，裡面的 rect 才會變色 */
-.hs.interactive:hover rect {
-  fill: rgba(255, 255, 255, 0.1);  /* 極淡的白色填充 (10% 透明度) */
-  stroke: rgba(255, 255, 255, 0.9); /* 明亮的白色邊框 (90% 透明度) */
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8)); /* 增加一點發光暈開的感覺 */
+/* 桌機滑鼠懸停：保留原本探索式發光白框 */
+@media (hover: hover) and (pointer: fine) {
+  .hs.interactive:not(.hs-transparent):hover rect {
+    fill: rgba(255, 255, 255, 0.14);
+    stroke: rgba(255, 255, 255, 0.95);
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
+  }
 }
 
-/* 3. 點擊瞬間 (Active) 狀態：稍微變亮，提供回饋 */
-.hs.interactive:active rect {
-  fill: rgba(255, 255, 255, 0.3);
+/* 點擊瞬間回饋（桌機 & 手機通用） */
+.hs.interactive:not(.hs-transparent):active rect {
+  fill: rgba(255, 255, 255, 0.32);
   stroke: #ffffff;
-  transition: none; /* 點擊時立即反應，不需要過渡時間 */
+  transition: none;
 }
-.hs.done rect { fill: rgba(0, 0, 0, .001); stroke: transparent; }
-.overlay *:focus { outline: none !important; }
 
-/* 進出淡入：避免看到上一頁殘影 */
-#pageImg { opacity: 0; transition: opacity .25s ease; }
-#pageImg.ready { opacity: 1; }
+/* 互動引導模式（手機預設開啟、桌機預設關閉，皆可透過「💡 提示」自由開關）
+   ：高對比純白發光 + 微微呼吸縮放，直覺引導點擊又不破壞漫畫質感 */
+@keyframes hotspotPulse {
+  0%, 100% {
+    fill: rgba(255, 255, 255, 0.06);
+    stroke: rgba(255, 255, 255, 0.72);
+    transform: scale(1);
+    filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 7px rgba(255, 255, 255, 0.55));
+  }
+  50% {
+    fill: rgba(255, 255, 255, 0.24);
+    stroke: #ffffff;
+    transform: scale(1.025);
+    filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.98));
+  }
+}
 
-/* === Loading 覆蓋層 & 指針鎖 === */
-#loading{
-  position: fixed; inset: 0;
-  display: none; place-items: center;
-  background: rgba(0,0,0,.6);
+body.hints-on .hs.interactive:not(.hs-transparent) rect {
+  stroke-width: 3px;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hotspotPulse 1.6s ease-in-out infinite;
+}
+
+/* 桌機按「提示」或手機點空白處觸發「掃描閃現」：短暫亮起後淡出，保留探索樂趣 */
+@keyframes hotspotPing {
+  0% {
+    fill: rgba(255, 255, 255, 0.04);
+    stroke: rgba(255, 255, 255, 0.95);
+    filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.95));
+  }
+  40% {
+    fill: rgba(255, 255, 255, 0.28);
+    stroke: #ffffff;
+    filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 16px rgba(255, 255, 255, 1));
+  }
+  100% {
+    fill: transparent;
+    stroke: transparent;
+    filter: none;
+  }
+}
+
+body.hints-ping .hs.interactive:not(.hs-transparent) rect {
+  stroke-width: 3px;
+  animation: hotspotPing 1.2s ease-out forwards;
+}
+
+.hs.done rect {
+  fill: rgba(0, 0, 0, 0.001);
+  stroke: transparent;
+}
+
+.overlay *:focus {
+  outline: none !important;
+}
+
+/* === 浮動提示 Toast === */
+.reader-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(12px);
+  background: rgba(15, 23, 32, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 10005;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.reader-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* === 首次進入「提示開關」引導氣泡 === */
+.onboard-banner {
+  position: fixed;
+  top: calc(var(--header-h) + 10px);
+  right: 16px;
+  max-width: min(360px, calc(100vw - 24px));
+  background: rgba(18, 28, 40, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 10004;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.onboard-banner.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.onboard-banner .onboard-icon {
+  font-size: 18px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.onboard-banner .onboard-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.onboard-banner .onboard-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+  color: #fff;
+}
+
+.onboard-banner .onboard-desc {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.onboard-banner .onboard-close {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  font-size: 12px;
+  align-self: center;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 720px) {
+  .onboard-banner {
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+}
+
+/* === Loading 覆蓋層 & 錯誤重試畫面 === */
+#loading {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-items: center;
+  background: rgba(11, 15, 20, 0.72);
+  backdrop-filter: blur(4px);
   z-index: 10002;
 }
-#loading .loading-box{
-  background: rgba(15,23,32,.95);
-  border: 1px solid rgba(255,255,255,.18);
-  padding: 16px 18px; border-radius: 12px;
-  text-align: center; min-width: 200px;
+
+#loading .loading-box {
+  background: rgba(15, 23, 32, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 18px 22px;
+  border-radius: 14px;
+  text-align: center;
+  min-width: 210px;
+  max-width: 86vw;
 }
-#loading .spinner{
-  width: 42px; height: 42px; border-radius: 50%;
-  border: 4px solid rgba(255,255,255,.25);
+
+#loading .spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.22);
   border-top-color: #fff;
-  animation: spin 1s linear infinite;
-  margin: 0 auto 8px;
+  animation: spin 0.9s linear infinite;
+  margin: 0 auto 10px;
 }
-#loading .tip{ font-size:14px; opacity:.9; }
-@keyframes spin{ to { transform: rotate(360deg); } }
 
-/* 開啟「載入中」狀態 → 顯示覆蓋層、且暫停互動 */
-body.loading #loading{ display: grid; }
-body.loading .overlay{ pointer-events: none; }
-body.loading #pageImg{ opacity: 0; }
+#loading .tip {
+  font-size: 14px;
+  opacity: 0.9;
+}
 
-/* JS 在切頁時會加上 fx-hidden：讓效果層/熱區先隱形避免殘影 */
-#fxLayer, #hotspotLayer{ transition: opacity .2s ease; }
+#loading .retry-btn {
+  margin-top: 12px;
+  display: none;
+}
+
+#loading.has-error .spinner {
+  display: none;
+}
+
+#loading.has-error .retry-btn {
+  display: inline-flex;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+body.loading #loading {
+  display: grid;
+}
+
+body.loading .overlay {
+  pointer-events: none;
+}
+
+#fxLayer, #hotspotLayer {
+  transition: opacity 0.2s ease;
+}
+
 body.fx-hidden #fxLayer,
-body.fx-hidden #hotspotLayer{ opacity: 0; pointer-events: none; }
+body.fx-hidden #hotspotLayer {
+  opacity: 0;
+  pointer-events: none;
+}
 
-/* === 通用動畫特效庫 (Type B 氛圍營造專用) === */
+/* === 行動裝置 RWD 微調 === */
+@media (max-width: 720px) {
+  .reader-header {
+    padding: 6px 10px;
+    gap: 6px;
+  }
 
-/* 1. 淡入效果 (Fade In) */
-/* === 通用動畫特效庫 (優化版 v2) === */
+  .reader-header .title {
+    font-size: 14px;
+    max-width: 140px;
+  }
 
-/* 1. 淡入效果 (保持不變) */
+  .btn {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .btn .label-desktop {
+    display: none;
+  }
+
+  .wrap {
+    padding: 8px 8px 20px;
+  }
+
+  body.view-fit-width .page {
+    --base-w: calc(100vw - 16px);
+  }
+}
+
+/* =========================================
+   通用動畫特效庫 (完整保留並相容 v1 全部 JSON)
+   ========================================= */
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -153,33 +510,24 @@ body.fx-hidden #hotspotLayer{ opacity: 0; pointer-events: none; }
   animation: fadeIn 0.8s ease-out forwards;
 }
 
-/* 2. 高頻混亂震動效果 (Shake - Chaotic & Fast) */
-/* 特點：速度快、幅度小、數值不規律，模擬不穩定的顫抖 */
 @keyframes shake {
   0%  { transform: translate(0, 0) rotate(0deg); }
-  10% { transform: translate(-2px, 1px) rotate(-0.5deg); } /* 微幅左移加一點旋轉 */
-  20% { transform: translate(3px, -2px) rotate(0.5deg); }  /* 突然往右上方跳 */
-  30% { transform: translate(-1px, 3px) rotate(0deg); }    /* 往下沉 */
+  10% { transform: translate(-2px, 1px) rotate(-0.5deg); }
+  20% { transform: translate(3px, -2px) rotate(0.5deg); }
+  30% { transform: translate(-1px, 3px) rotate(0deg); }
   40% { transform: translate(2px, -1px) rotate(-0.5deg); }
-  50% { transform: translate(-3px, 0px) rotate(0.5deg); }  /* 往左猛推 */
+  50% { transform: translate(-3px, 0px) rotate(0.5deg); }
   60% { transform: translate(1px, 2px) rotate(0deg); }
-  70% { transform: translate(-2px, -3px) rotate(-0.5deg); } /* 往左上跳 */
+  70% { transform: translate(-2px, -3px) rotate(-0.5deg); }
   80% { transform: translate(3px, 1px) rotate(0.5deg); }
   90% { transform: translate(-1px, -1px) rotate(0deg); }
   100%{ transform: translate(0, 0) rotate(0deg); }
 }
-
 .fx-shake {
-  /* 關鍵參數調整：*/
-  /* 0.3s：非常快速地完成一次震動循環 */
-  animation: shake 0.3s linear; 
-  
-  /* 5：連續播放 5 次，總共持續約 1.5 秒的高頻顫抖 */
-  /* 如果希望一直抖不停，可以把 5 改成 infinite */
-  animation-iteration-count: 5; 
+  animation: shake 0.3s linear;
+  animation-iteration-count: 5;
 }
 
-/* 3. 呼吸燈效果 (保持不變) */
 @keyframes flash {
   0% { opacity: 1; }
   50% { opacity: 0.5; }
@@ -189,96 +537,59 @@ body.fx-hidden #hotspotLayer{ opacity: 0; pointer-events: none; }
   animation: flash 2s infinite;
 }
 
-/* =========================================
-   新增特效：極速震動 (Vibration)
-   特點：頻率極快、幅度極小，模擬電流或驚悚的嗡嗡聲感
-========================================= */
 @keyframes vibrate {
   0%  { transform: translate(0, 0); }
-  25% { transform: translate(-2px, 1px); }  /* 幅度控制在 2px 以內 */
+  25% { transform: translate(-2px, 1px); }
   50% { transform: translate(0, -2px); }
   75% { transform: translate(2px, 0px); }
   100%{ transform: translate(0, 0); }
 }
-
 .fx-vibrate {
-  /* 關鍵設定：0.05秒就完成一次循環，超級快 */
-  animation: vibrate 0.05s linear infinite; 
-  
-  /* 重複 30 次，製造持續約 1.5 秒的高頻震動感 */
-  /* 如果覺得震太久，把 30 改小；覺得不夠久，改大 */
-  animation-iteration-count: 30; 
+  animation: vibrate 0.05s linear infinite;
+  animation-iteration-count: 30;
 }
 
-/* =========================================
-   新增特效：圖片切換柔化 (Crossfade)
-   讓動畫切換時帶有短暫的透明度變化，減少生硬感
-========================================= */
 @keyframes crossfade {
-  0% { opacity: 0.4; }   /* 開始時半透明 */
-  50% { opacity: 1; }    /* 中間完全顯示 */
-  100% { opacity: 0.4; } /* 結束時又變半透明 */
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
 }
-
 .fx-crossfade {
-  /* 動畫時間必須跟 JSON 裡的 interval 一致或略短 */
-  /* 這裡我們設為 0.3s (300ms)，剛好配合你的 interval: 300 */
   animation: crossfade 0.3s ease-in-out infinite;
 }
 
-/* =========================================
-   新增特效：向上滑入 (Slide Up)
-   讓圖片從下方滑進來，營造動態登場感
-========================================= */
 @keyframes slideInUp {
-  from { 
-    transform: translateY(100px); /* 從下方 100px 處開始 */
-    opacity: 0; 
+  from {
+    transform: translateY(100px);
+    opacity: 0;
   }
-  to { 
-    transform: translateY(0);     /* 回到原位 */
-    opacity: 1; 
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
-
 .fx-slide-up {
   animation: slideInUp 0.6s ease-out forwards;
 }
 
-/* =========================================
-   新增特效：慢速鬼魂呼吸 (Slow Ghost)
-   時間設為 1.2s，專門用來配合 1200ms 的換圖頻率
-   讓圖片在切換瞬間剛好是最模糊的，達成無縫銜接
-========================================= */
 .fx-slow-ghost {
-  /* 使用原本定義好的 crossfade 關鍵影格，但時間拉長到 1.2秒 */
   animation: crossfade 1.2s ease-in-out infinite;
 }
 
-/* =========================================
-   新增特效：向右滑入 (Slide Right)
-   讓圖片從左側衝進來，適合表現「衝撞」或「擋格」
-========================================= */
 @keyframes slideInRight {
-  from { 
-    transform: translateX(-100px); /* 從左側 100px 處開始 */
-    opacity: 0; 
+  from {
+    transform: translateX(-100px);
+    opacity: 0;
   }
-  to { 
-    transform: translateX(0);      /* 回到原位 */
-    opacity: 1; 
+  to {
+    transform: translateX(0);
+    opacity: 1;
   }
 }
-
 .fx-slide-right {
-  animation: slideInRight 0.3s ease-out forwards; /* 速度快一點 (0.3s) 才有衝擊力 */
+  animation: slideInRight 0.3s ease-out forwards;
 }
 
-/* =========================================
-   新增特效：慢速淡入 (Slow Fade In)
-   時間設為 2.5s，適合用在情緒轉折或逃出生天的場景
-========================================= */
 .fx-fade-in-slow {
   animation: fadeIn 2.5s ease-in forwards;
 }
-
