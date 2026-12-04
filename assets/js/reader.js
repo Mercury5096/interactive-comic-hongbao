@@ -92,7 +92,7 @@
 
   // === 首次進入「提示開關」引導氣泡（無論從目錄哪一頁進入皆會顯示） ===
   function showOnboardingGuideIfNeeded() {
-    const seenKey = getDeviceKey('comic_v2_onboard_seen');
+    const seenKey = getDeviceKey('comic_v2_onboard_dismissed');
     if (sessionStorage.getItem(seenKey) === '1') return;
 
     const banner = document.getElementById('onboardBanner');
@@ -108,15 +108,17 @@
     }
 
     banner.classList.add('show');
-    sessionStorage.setItem(seenKey, '1');
 
     clearTimeout(onboardTimer);
-    onboardTimer = setTimeout(() => banner.classList.remove('show'), 12000);
+    onboardTimer = setTimeout(() => hideOnboardingGuide(true), 12000);
   }
 
-  function hideOnboardingGuide() {
+  function hideOnboardingGuide(markSeen = true) {
     clearTimeout(onboardTimer);
     document.getElementById('onboardBanner').classList.remove('show');
+    if (markSeen) {
+      sessionStorage.setItem(getDeviceKey('comic_v2_onboard_dismissed'), '1');
+    }
   }
 
   // === 觀看模式 & 縮放 ===
@@ -664,6 +666,7 @@
   applyHintsState();
   syncAudioUI();
   bindControls();
+  showOnboardingGuideIfNeeded();
   history.replaceState({ pageId: currentPageId }, '', `reader.html?page=${encodeURIComponent(currentPageId)}`);
   loadPage(currentPageId, { pushHistory: false });
 })();

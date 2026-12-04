@@ -103,7 +103,7 @@ body.is-immersive .reader-header {
   display: none;
 }
 
-.exit-immersive-btn {
+.btn.exit-immersive-btn {
   position: fixed;
   top: 12px;
   right: 12px;
@@ -116,7 +116,7 @@ body.is-immersive .reader-header {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
-body.is-immersive .exit-immersive-btn {
+body.is-immersive .btn.exit-immersive-btn {
   display: inline-flex;
 }
 
@@ -383,16 +383,16 @@ body.hints-ping .hs.interactive:not(.hs-transparent) rect {
 /* === 首次進入「提示開關」引導氣泡 === */
 .onboard-banner {
   position: fixed;
-  top: calc(var(--header-h) + 10px);
+  top: calc(var(--header-h) + 12px);
   right: 16px;
-  max-width: min(360px, calc(100vw - 24px));
-  background: rgba(18, 28, 40, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  max-width: min(380px, calc(100vw - 24px));
+  background: rgba(20, 30, 44, 0.97);
+  border: 1px solid rgba(255, 215, 130, 0.55);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 200, 100, 0.16);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 13px 15px;
   color: var(--text);
   font-size: 13px;
   line-height: 1.5;
