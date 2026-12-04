@@ -506,6 +506,8 @@
     const { prev, next, order, idx } = getAdjacentPages(pageId);
     const btnPrev = document.getElementById('btnPrev');
     const btnNext = document.getElementById('btnNext');
+    const sidePrev = document.getElementById('sidePrev');
+    const sideNext = document.getElementById('sideNext');
     const progressEl = document.getElementById('pageProgress');
 
     if (progressEl && idx >= 0) {
@@ -516,23 +518,37 @@
     }
 
     if (prev) {
-      btnPrev.href = `reader.html?page=${prev}`;
+      const prevUrl = `reader.html?page=${prev}`;
+      btnPrev.href = prevUrl;
       btnPrev.dataset.targetPage = prev;
       btnPrev.classList.remove('is-disabled');
+      sidePrev.href = prevUrl;
+      sidePrev.dataset.targetPage = prev;
+      sidePrev.classList.remove('is-hidden');
     } else {
       btnPrev.removeAttribute('href');
       delete btnPrev.dataset.targetPage;
       btnPrev.classList.add('is-disabled');
+      sidePrev.removeAttribute('href');
+      delete sidePrev.dataset.targetPage;
+      sidePrev.classList.add('is-hidden');
     }
 
     if (next) {
-      btnNext.href = `reader.html?page=${next}`;
+      const nextUrl = `reader.html?page=${next}`;
+      btnNext.href = nextUrl;
       btnNext.dataset.targetPage = next;
       btnNext.classList.remove('is-disabled');
+      sideNext.href = nextUrl;
+      sideNext.dataset.targetPage = next;
+      sideNext.classList.remove('is-hidden');
     } else {
       btnNext.removeAttribute('href');
       delete btnNext.dataset.targetPage;
       btnNext.classList.add('is-disabled');
+      sideNext.removeAttribute('href');
+      delete sideNext.dataset.targetPage;
+      sideNext.classList.add('is-hidden');
     }
   }
 
@@ -549,6 +565,8 @@
   function bindControls() {
     document.getElementById('btnPrev').addEventListener('click', handleNavClick);
     document.getElementById('btnNext').addEventListener('click', handleNavClick);
+    document.getElementById('sidePrev').addEventListener('click', handleNavClick);
+    document.getElementById('sideNext').addEventListener('click', handleNavClick);
 
     document.getElementById('btnViewMode').addEventListener('click', () => {
       setViewMode(viewMode === 'fit-screen' ? 'fit-width' : 'fit-screen');

@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
   <title>互動式網頁漫畫 · Reader</title>
-  <link rel="stylesheet" href="assets/css/reader.css?v=2.3">
+  <link rel="stylesheet" href="assets/css/reader.css?v=2.4">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23b91c1c'/><circle cx='32' cy='32' r='12' fill='%23fbbf24'/></svg>">
 </head>
 
@@ -58,6 +58,16 @@
     顯示工具列
   </button>
 
+  <!-- 桌面左右兩側浮動翻頁按鈕（一般模式與沉浸模式皆可快速翻頁） -->
+  <a id="sidePrev" class="side-nav-btn side-prev" href="#" aria-label="上一頁" title="上一頁 (←)">
+    <span class="side-nav-arrow">‹</span>
+    <span class="side-nav-text">上一頁</span>
+  </a>
+  <a id="sideNext" class="side-nav-btn side-next" href="#" aria-label="下一頁" title="下一頁 (→)">
+    <span class="side-nav-arrow">›</span>
+    <span class="side-nav-text">下一頁</span>
+  </a>
+
   <main class="wrap" id="readerWrap">
     <div class="page" id="page">
       <img id="pageImg" alt="漫畫頁面" decoding="async" />
@@ -93,8 +103,8 @@
   <!-- 輕量浮動提示 -->
   <div id="readerToast" class="reader-toast" aria-live="polite"></div>
 
-  <script src="assets/js/audio.js?v=2.3"></script>
-  <script src="assets/js/reader.js?v=2.3"></script>
+  <script src="assets/js/audio.js?v=2.4"></script>
+  <script src="assets/js/reader.js?v=2.4"></script>
 </body>
 
 </html>

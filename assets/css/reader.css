@@ -120,6 +120,77 @@ body.is-immersive .btn.exit-immersive-btn {
   display: inline-flex;
 }
 
+/* === 桌面左右兩側浮動翻頁按鈕 === */
+.side-nav-btn {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 900;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 56px;
+  min-height: 84px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: rgba(17, 25, 34, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(232, 240, 255, 0.85);
+  text-decoration: none;
+  opacity: 0.45;
+  transition: opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  user-select: none;
+}
+
+.side-nav-btn.side-prev {
+  left: 20px;
+}
+
+.side-nav-btn.side-next {
+  right: 20px;
+}
+
+.side-nav-arrow {
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.side-nav-text {
+  font-size: 11px;
+  opacity: 0.85;
+  letter-spacing: 0.5px;
+}
+
+@media (min-width: 900px) {
+  .side-nav-btn {
+    display: flex;
+  }
+
+  .side-nav-btn:hover {
+    opacity: 1;
+    background: rgba(26, 38, 52, 0.92);
+    border-color: rgba(255, 255, 255, 0.36);
+    color: #fff;
+  }
+
+  .side-nav-btn.side-prev:hover {
+    transform: translateY(-50%) translateX(-3px);
+  }
+
+  .side-nav-btn.side-next:hover {
+    transform: translateY(-50%) translateX(3px);
+  }
+}
+
+.side-nav-btn.is-hidden {
+  display: none !important;
+}
+
 .header-controls {
   display: flex;
   align-items: center;
