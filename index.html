@@ -1,95 +1,680 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
+
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>互動式網頁漫畫 · 目錄</title>
-<style>
-  html,body{margin:0;background:#0b0f14;color:#e8f0ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans TC',sans-serif}
-  .wrap{max-width:960px;margin:40px auto;padding:0 16px}
-  h1{font-size:22px;margin:0 0 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 16px;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-  
-  /* 基本卡片樣式 */
-  a.item{
-    display:block;
-    background:rgba(17,25,34,.7);
-    border:1px solid rgba(255,255,255,.18);
-    border-radius:12px;
-    padding:20px 16px;
-    text-decoration:none;
-    color:#e8f0ff; 
-    transition: all 0.2s;
-  }
-  a.item:hover{
-    background:rgba(255,255,255,.1); 
-    transform: translateY(-2px); 
-    border-color: rgba(255,255,255,0.4);
-  }
-
-  /* 尚未完成的頁面樣式 (給 pg10 用) */
-  a.item.pending {
-    opacity: 0.5;
-    border-style: dashed;
-  }
-
-  .page-id { font-size: 18px; font-weight: bold; color: #fff; margin-bottom: 4px; }
-  .page-title { font-size: 14px; opacity: 0.6; }
-  .muted{opacity:.75; font-size: 14px; margin-bottom: 24px;}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>互動式網頁漫畫 · 目錄</h1>
-  <p class="muted">請點擊下方頁面進入閱讀：</p>
-  
-  <div class="grid" id="list">
-    </div>
-</div>
-
-<script>
-  // === 設定頁面清單 (封面 + 19頁) ===
-  const pages = [
-    { id: 'cover', title: '封面' },
-    { id: 'pg01', title: '第 01 頁' },
-    { id: 'pg02', title: '第 02 頁' },
-    { id: 'pg03', title: '第 03 頁' },
-    { id: 'pg04', title: '第 04 頁' },
-    { id: 'pg05', title: '第 05 頁' },
-    { id: 'pg06', title: '第 06 頁' },
-    { id: 'pg07', title: '第 07 頁' },
-    { id: 'pg08', title: '第 08 頁' },
-    { id: 'pg09', title: '第 09 頁' },
-    { id: 'pg10', title: '第 10 頁' },
-    { id: 'pg11', title: '第 11 頁' },
-    { id: 'pg12', title: '第 12 頁' },
-    { id: 'pg13', title: '第 13 頁' },
-    { id: 'pg14', title: '第 14 頁' },
-    { id: 'pg15', title: '第 15 頁' }, 
-    { id: 'pg16', title: '第 16 頁' },
-    { id: 'pg17', title: '第 17 頁' },
-    { id: 'pg18', title: '第 18 頁' },
-    { id: 'pg19', title: '第 19 頁' }
-  ];
-
-  const list = document.getElementById('list');
-
-  pages.forEach(p => {
-    const a = document.createElement('a');
-    a.className = 'item';
-    a.href = `reader.html?page=${p.id}`; 
-    
-    // 如果狀態是 pending (pg10)，加上虛線樣式
-    if (p.status === 'pending') {
-      a.classList.add('pending');
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>互動式有聲網頁漫畫 · 官方閱讀入口</title>
+  <meta name="description" content="結合東方懸疑氛圍、音效演出與雙結局分支抉擇的互動式有聲網頁漫畫。建議配戴耳機閱讀。" />
+  <meta property="og:title" content="互動式有聲網頁漫畫" />
+  <meta property="og:description" content="點擊畫面探索隱藏線索，你的抉擇將決定最終結局。" />
+  <meta property="og:image" content="assets/images/CV.webp" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23b91c1c'/><circle cx='32' cy='32' r='12' fill='%23fbbf24'/></svg>">
+  <style>
+    :root {
+      --bg: #090c11;
+      --bg-glow: rgba(165, 28, 36, 0.22);
+      --surface: rgba(17, 23, 33, 0.82);
+      --surface-hover: rgba(28, 38, 54, 0.92);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 210, 140, 0.35);
+      --text: #eef3ff;
+      --muted: rgba(232, 240, 255, 0.68);
+      --crimson: #c9333a;
+      --crimson-hover: #e04149;
+      --gold: #f5c97a;
     }
 
-    a.innerHTML = `
-      <div class="page-id">${p.id.toUpperCase()}</div>
-      <div class="page-title">${p.title}</div>
-    `;
-    list.appendChild(a);
-  });
-</script>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(900px 520px at 20% 0%, var(--bg-glow), transparent 65%),
+        radial-gradient(700px 460px at 85% 20%, rgba(245, 201, 122, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    /* === Hero 主視覺區 === */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(220px, 310px) 1fr;
+      gap: 36px;
+      align-items: center;
+      background: linear-gradient(145deg, rgba(20, 26, 38, 0.88), rgba(12, 16, 24, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(500px 300px at 0% 100%, rgba(201, 51, 58, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+
+    .cover-wrap {
+      position: relative;
+      display: block;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 215, 150, 0.24);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 28px rgba(201, 51, 58, 0.2);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      aspect-ratio: 1241 / 1754;
+      background: #121720;
+    }
+
+    .cover-wrap:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.72), 0 0 36px rgba(201, 51, 58, 0.35);
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-info {
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+    }
+
+    .badge.accent {
+      background: rgba(201, 51, 58, 0.18);
+      border-color: rgba(201, 51, 58, 0.45);
+      color: #ffd5d7;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.25;
+      letter-spacing: 0.5px;
+    }
+
+    .synopsis {
+      margin: 0 0 22px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 540px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson), #9e2128);
+      border-color: rgba(255, 160, 160, 0.35);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(201, 51, 58, 0.38);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--crimson-hover), #b4262e);
+      border-color: rgba(255, 195, 195, 0.5);
+    }
+
+    .btn-subtle {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .tips-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tips-box span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* === 區塊通用標題 === */
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-pill {
+      font-size: 13px;
+      color: var(--gold);
+      background: rgba(245, 201, 122, 0.1);
+      border: 1px solid rgba(245, 201, 122, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* === A/B 結局收集圖鑑 === */
+    .endings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ending-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .ending-card.locked {
+      opacity: 0.7;
+      border-style: dashed;
+      cursor: default;
+    }
+
+    .ending-card.unlocked {
+      border-color: var(--border-strong);
+      background: linear-gradient(135deg, rgba(34, 28, 22, 0.72), rgba(18, 24, 34, 0.88));
+    }
+
+    .ending-card.unlocked.ending-b {
+      border-color: rgba(224, 65, 73, 0.5);
+      background: linear-gradient(135deg, rgba(46, 18, 22, 0.75), rgba(18, 24, 34, 0.88));
+    }
+
+    .ending-card.unlocked:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .ending-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .ending-card.ending-b .ending-label {
+      color: #ff9499;
+    }
+
+    .ending-card.locked .ending-label {
+      color: var(--muted);
+    }
+
+    .ending-name {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .ending-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .ending-status {
+      font-size: 13px;
+      white-space: nowrap;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .ending-card.unlocked .ending-status {
+      background: rgba(245, 201, 122, 0.16);
+      color: var(--gold);
+    }
+
+    .ending-card.unlocked.ending-b .ending-status {
+      background: rgba(224, 65, 73, 0.22);
+      color: #ffb0b4;
+    }
+
+    /* === 章節與分頁選單 === */
+    .chapter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: rgba(201, 51, 58, 0.24);
+      border-color: rgba(201, 51, 58, 0.65);
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    a.item {
+      position: relative;
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 14px;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.18s ease;
+    }
+
+    a.item:hover {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    a.item.is-last {
+      border-color: rgba(245, 201, 122, 0.65);
+      box-shadow: 0 0 18px rgba(245, 201, 122, 0.14);
+    }
+
+    a.item.is-visited::after {
+      content: '✓';
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 12px;
+      color: rgba(245, 201, 122, 0.75);
+    }
+
+    .page-id {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .page-title {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .page-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 201, 122, 0.16);
+      color: var(--gold);
+    }
+
+    .footer-bar {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* === RWD 行動裝置適配 === */
+    @media (max-width: 760px) {
+      .container { padding: 20px 14px 48px; }
+
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .cover-wrap {
+        max-width: 240px;
+        margin: 0 auto;
+      }
+
+      .badge-row, .cta-row, .tips-box {
+        justify-content: center;
+      }
+
+      .synopsis { margin-left: auto; margin-right: auto; }
+
+      .endings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- 主視覺 Hero -->
+    <section class="hero">
+      <a class="cover-wrap" href="reader.html?page=cover" title="點擊封面開始閱讀">
+        <img src="assets/images/CV.webp" alt="互動式有聲網頁漫畫封面" />
+      </a>
+
+      <div class="hero-info">
+        <div class="badge-row">
+          <span class="badge accent">互動式有聲網頁漫畫</span>
+          <span class="badge">懸疑 · 東方民俗</span>
+          <span class="badge">雙重結局分支</span>
+        </div>
+
+        <h1>紅包 · 互動式網頁漫畫</h1>
+        <p class="synopsis">
+          一只不尋常的紅包、一場步步逼近的邪術儀式。透過點擊漫畫分鏡探索線索、觸發音效與動態演出——你在關鍵時刻做出的抉擇，將引導故事走向截然不同的結局。
+        </p>
+
+        <div class="cta-row" id="ctaRow">
+          <a class="btn btn-primary" id="btnStart" href="reader.html?page=cover">▶ 開始閱讀</a>
+          <a class="btn" id="btnContinue" href="reader.html?page=cover" style="display:none;">繼續閱讀</a>
+        </div>
+
+        <div class="tips-box">
+          <span>🎧 建議開啟聲音或配戴耳機</span>
+          <span>🖱️ 電腦版：滑鼠探索互動格</span>
+          <span>📱 手機版：發光框引導點擊（可開關）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- A/B 結局收集圖鑑 -->
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">結局收集圖鑑</h2>
+        <span class="progress-pill" id="progressPill">探索進度：0 / 27 頁</span>
+      </div>
+
+      <div class="endings-grid">
+        <a id="cardEndA" class="ending-card locked" href="javascript:void(0)">
+          <div>
+            <div class="ending-label">ENDING A · 主線結局</div>
+            <div class="ending-name" id="nameEndA">？？？</div>
+            <div class="ending-desc" id="descEndA">推進主線劇情至第 19 頁即可解鎖</div>
+          </div>
+          <span class="ending-status" id="statusEndA">🔒 未解鎖</span>
+        </a>
+
+        <a id="cardEndB" class="ending-card ending-b locked" href="javascript:void(0)">
+          <div>
+            <div class="ending-label">ENDING B · 分支結局</div>
+            <div class="ending-name" id="nameEndB">？？？</div>
+            <div class="ending-desc" id="descEndB">在第 10 頁的關鍵抉擇走向另一條命運</div>
+          </div>
+          <span class="ending-status" id="statusEndB">🔒 未解鎖</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 章節與分頁快速跳轉 -->
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">章節快速跳轉</h2>
+        <div class="chapter-tabs">
+          <button type="button" class="tab-btn active" data-route="A">主線（封面～第 19 頁）</button>
+          <button type="button" class="tab-btn" data-route="B">分支 B 路線（第 10B～16B 頁）</button>
+        </div>
+      </div>
+
+      <div class="grid" id="pageList"></div>
+    </section>
+
+    <footer class="footer-bar">
+      <span>互動式網頁漫畫 v2 · 支援電腦與行動裝置跨頁無縫閱讀</span>
+      <button type="button" class="btn btn-subtle" id="btnResetProgress">重置閱讀與結局紀錄</button>
+    </footer>
+  </div>
+
+  <script>
+    const ROUTE_A = [
+      { id: 'cover', title: '封面' },
+      { id: 'pg01', title: '第 01 頁' },
+      { id: 'pg02', title: '第 02 頁' },
+      { id: 'pg03', title: '第 03 頁' },
+      { id: 'pg04', title: '第 04 頁' },
+      { id: 'pg05', title: '第 05 頁' },
+      { id: 'pg06', title: '第 06 頁' },
+      { id: 'pg07', title: '第 07 頁' },
+      { id: 'pg08', title: '第 08 頁' },
+      { id: 'pg09', title: '第 09 頁' },
+      { id: 'pg10', title: '第 10 頁（抉擇）' },
+      { id: 'pg11', title: '第 11 頁' },
+      { id: 'pg12', title: '第 12 頁' },
+      { id: 'pg13', title: '第 13 頁' },
+      { id: 'pg14', title: '第 14 頁' },
+      { id: 'pg15', title: '第 15 頁' },
+      { id: 'pg16', title: '第 16 頁' },
+      { id: 'pg17', title: '第 17 頁' },
+      { id: 'pg18', title: '第 18 頁' },
+      { id: 'pg19', title: '第 19 頁（結局 A）' }
+    ];
+
+    const ROUTE_B = [
+      { id: 'pg10B', title: '第 10B 頁（分支起點）' },
+      { id: 'pg11B', title: '第 11B 頁' },
+      { id: 'pg12B', title: '第 12B 頁' },
+      { id: 'pg13B', title: '第 13B 頁' },
+      { id: 'pg14B', title: '第 14B 頁' },
+      { id: 'pg15B', title: '第 15B 頁' },
+      { id: 'pg16B', title: '第 16B 頁（結局 B）' }
+    ];
+
+    const ALL_PAGES = [...ROUTE_A, ...ROUTE_B];
+    const PAGE_MAP = Object.fromEntries(ALL_PAGES.map(p => [p.id, p]));
+
+    let activeRoute = 'A';
+
+    function getProgress() {
+      let visited = [];
+      let endings = [];
+      let lastPage = null;
+      try {
+        visited = JSON.parse(localStorage.getItem('comic_v2_visited') || '[]');
+        endings = JSON.parse(localStorage.getItem('comic_v2_endings') || '[]');
+        lastPage = localStorage.getItem('comic_v2_last_page');
+      } catch (_) {}
+      return {
+        visited: new Set(visited),
+        endings: new Set(endings),
+        lastPage: lastPage && PAGE_MAP[lastPage] ? lastPage : null
+      };
+    }
+
+    function renderHome() {
+      const { visited, endings, lastPage } = getProgress();
+
+      // 1. 開始閱讀 / 繼續閱讀按鈕
+      const btnStart = document.getElementById('btnStart');
+      const btnContinue = document.getElementById('btnContinue');
+      if (lastPage && lastPage !== 'cover') {
+        btnContinue.style.display = 'inline-flex';
+        btnContinue.href = `reader.html?page=${lastPage}`;
+        btnContinue.textContent = `▶ 繼續閱讀（${PAGE_MAP[lastPage].title}）`;
+        btnContinue.classList.add('btn-primary');
+
+        btnStart.classList.remove('btn-primary');
+        btnStart.textContent = '從封面重頭開始';
+      } else {
+        btnContinue.style.display = 'none';
+        btnStart.classList.add('btn-primary');
+        btnStart.textContent = '▶ 開始閱讀';
+      }
+
+      // 2. 探索進度與結局收集圖鑑
+      document.getElementById('progressPill').textContent =
+        `探索進度：${visited.size} / ${ALL_PAGES.length} 頁 · 結局 ${endings.size} / 2`;
+
+      const cardA = document.getElementById('cardEndA');
+      if (endings.has('ending_A')) {
+        cardA.classList.remove('locked');
+        cardA.classList.add('unlocked');
+        cardA.href = 'reader.html?page=pg19';
+        document.getElementById('nameEndA').textContent = '好結局（路線 A）';
+        document.getElementById('descEndA').textContent = '已完成主線結局，點擊即可重溫第 19 頁';
+        document.getElementById('statusEndA').textContent = '✨ 已解鎖';
+      }
+
+      const cardB = document.getElementById('cardEndB');
+      if (endings.has('ending_B')) {
+        cardB.classList.remove('locked');
+        cardB.classList.add('unlocked');
+        cardB.href = 'reader.html?page=pg16B';
+        document.getElementById('nameEndB').textContent = 'BAD END（路線 B）';
+        document.getElementById('descEndB').textContent = '已觸發隱藏壞結局，點擊即可重溫第 16B 頁';
+        document.getElementById('statusEndB').textContent = '🩸 已解鎖';
+      }
+
+      // 3. 章節卡片清單
+      renderPageList(visited, lastPage);
+    }
+
+    function renderPageList(visited, lastPage) {
+      const list = document.getElementById('pageList');
+      list.innerHTML = '';
+      const pages = activeRoute === 'B' ? ROUTE_B : ROUTE_A;
+
+      pages.forEach(p => {
+        const a = document.createElement('a');
+        a.className = 'item';
+        a.href = `reader.html?page=${p.id}`;
+        if (visited.has(p.id)) a.classList.add('is-visited');
+        if (lastPage === p.id) a.classList.add('is-last');
+
+        a.innerHTML = `
+          <div class="page-id">${p.id.toUpperCase()}</div>
+          <div class="page-title">${p.title}</div>
+          ${lastPage === p.id ? '<span class="page-tag">上次閱讀</span>' : ''}
+        `;
+        list.appendChild(a);
+      });
+    }
+
+    // 切換主線 / B 路線頁籤
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeRoute = btn.dataset.route;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        const { visited, lastPage } = getProgress();
+        renderPageList(visited, lastPage);
+      });
+    });
+
+    // 重置閱讀紀錄
+    document.getElementById('btnResetProgress').addEventListener('click', () => {
+      if (!confirm('確定要清除目前的閱讀進度與已解鎖結局紀錄嗎？')) return;
+      localStorage.removeItem('comic_v2_visited');
+      localStorage.removeItem('comic_v2_endings');
+      localStorage.removeItem('comic_v2_last_page');
+      location.reload();
+    });
+
+    renderHome();
+  </script>
 </body>
+
 </html>
