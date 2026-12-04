@@ -191,6 +191,48 @@ body.is-immersive .btn.exit-immersive-btn {
   display: none !important;
 }
 
+/* 手機／窄螢幕沉浸模式：底部左右浮動翻頁膠囊按鈕，單手大拇指即可輕鬆翻頁 */
+@media (max-width: 899px) {
+  body.is-immersive .wrap {
+    padding-bottom: 76px;
+  }
+
+  body.is-immersive .side-nav-btn {
+    display: flex;
+    flex-direction: row;
+    top: auto;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    width: auto;
+    min-height: 42px;
+    padding: 8px 16px;
+    gap: 6px;
+    border-radius: 999px;
+    background: rgba(15, 22, 32, 0.86);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    opacity: 0.94;
+  }
+
+  body.is-immersive .side-nav-btn.side-prev {
+    left: 14px;
+  }
+
+  body.is-immersive .side-nav-btn.side-next {
+    right: 14px;
+    flex-direction: row-reverse;
+  }
+
+  body.is-immersive .side-nav-arrow {
+    font-size: 20px;
+  }
+
+  body.is-immersive .side-nav-text {
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+
 .header-controls {
   display: flex;
   align-items: center;
