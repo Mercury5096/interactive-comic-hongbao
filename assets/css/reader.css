@@ -661,6 +661,26 @@ body.fx-hidden #hotspotLayer {
     padding-right: 2px;
   }
 
+  /* 手機版非沉浸模式：上下頁按鈕獨立一列並水平居中顯示完整文字 */
+  .header-controls {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .nav-group {
+    width: 100%;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 6px;
+  }
+
+  .nav-group .btn {
+    flex: 0 1 132px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
   .wrap {
     padding: 8px 8px 20px;
   }
